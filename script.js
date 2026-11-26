@@ -1,10 +1,7 @@
-// --- GLOBAL RESET FLAG ---
-// This stops the game from re-saving progress during a reset
-let isResetting = false;
-
 // --- SAVE MANAGER ---
 const SaveManager = {
-    key: 'flipTheSwitch_v8',
+    // v9: fresh save key so no old or corrupted save data can interfere with the reset fix
+    key: 'flipTheSwitch_v9',
     save() {
         state.lastSaved = Date.now();
         localStorage.setItem(this.key, JSON.stringify(state));
@@ -77,29 +74,18 @@ const SaveManager = {
         document.getElementById('collect-btn').addEventListener('click', () => popup.remove());
     },
     initSaveLoop() {
-        // Autosave every 15 seconds (skipped if resetting)
-        setInterval(() => {
-            if (!isResetting) {
-                this.save();
-            }
-        }, 15000);
-        
-        // Save on exit (skipped if resetting)
-        window.addEventListener('beforeunload', () => {
-            if (!isResetting) {
-                this.save();
-            }
-        });
+        setInterval(() => this.save(), 15000);
+        window.addEventListener('beforeunload', () => this.save());
     }
 };
 
-// --- FIXED RESET FUNCTION ---
+// --- BULLETPROOF RESET FUNCTION ---
+// 1. Wipes browser storage
+// 2. Manually resets the in-memory state object to defaults
+// 3. Forces a hard reload (bypasses cache)
 function resetSave() {
     if (confirm("Wipe ALL save data? This cannot be undone.")) {
-        // 1. Activate the flag to stop the game from re-saving
-        isResetting = true;
-        
-        // 2. Nuke all storage
+        // 1. Destroy browser storage
         try {
             localStorage.clear();
             sessionStorage.clear();
@@ -107,7 +93,30 @@ function resetSave() {
             console.error("Storage clear error:", e);
         }
         
-        // 3. Force reload
+        // 2. Manually clear the state object in memory, in case the reload is delayed
+        state.watts = 0;
+        state.totalWatts = 0;
+        state.heat = 0;
+        state.isOn = true;
+        state.breakerTripped = false;
+        state.capacitors = 0;
+        state.switchTier = 0;
+        state.overdriveActive = false;
+        state.lastDailyClaim = 0;
+        state.isRebirthing = false;
+        state.endgameUnlocked = false;
+        
+        for (const key in state.upgrades) {
+            if (state.upgrades[key]) state.upgrades[key].level = 0;
+        }
+        for (const key in state.achievements) {
+            if (state.achievements[key]) state.achievements[key].unlocked = false;
+        }
+        for (const key in state.endgame) {
+            if (state.endgame[key]) state.endgame[key].completed = false;
+        }
+        
+        // 3. Force hard reload (bypasses browser cache)
         window.location.href = window.location.href.split('?')[0] + '?reset=' + Date.now();
     }
 }
