@@ -1,6 +1,10 @@
+// --- GLOBAL RESET FLAG ---
+// This stops the game from re-saving progress during a reset
+let isResetting = false;
+
 // --- SAVE MANAGER ---
 const SaveManager = {
-    key: 'flipTheSwitch_v8', // Bumped to v8 for a clean slate
+    key: 'flipTheSwitch_v8',
     save() {
         state.lastSaved = Date.now();
         localStorage.setItem(this.key, JSON.stringify(state));
@@ -53,7 +57,7 @@ const SaveManager = {
     },
     showOfflinePopup(seconds, earnings) {
         const popup = document.createElement('div');
-        popup.style.cssText = `position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000;border:4px solid var(--accent);box-shadow:6px 6px 0px #000;padding:30px;z-index:1000;text-align:center;color:#fff;font-family:'Press Start 2P',cursive;border-radius:4px;`;
+        popup.style.cssText = `position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000;border:4px solid #ffdf00;box-shadow:6px 6px 0px #000;padding:30px;z-index:1000;text-align:center;color:#fff;font-family:'Press Start 2P',cursive;border-radius:4px;max-width:90%;box-sizing:border-box;`;
 
         const hours = Math.floor(seconds / 3600);
         const mins = Math.floor((seconds % 3600) / 60);
@@ -73,17 +77,37 @@ const SaveManager = {
         document.getElementById('collect-btn').addEventListener('click', () => popup.remove());
     },
     initSaveLoop() {
-        setInterval(() => this.save(), 15000);
-        window.addEventListener('beforeunload', () => this.save());
+        // Autosave every 15 seconds (skipped if resetting)
+        setInterval(() => {
+            if (!isResetting) {
+                this.save();
+            }
+        }, 15000);
+        
+        // Save on exit (skipped if resetting)
+        window.addEventListener('beforeunload', () => {
+            if (!isResetting) {
+                this.save();
+            }
+        });
     }
 };
 
+// --- FIXED RESET FUNCTION ---
 function resetSave() {
     if (confirm("Wipe ALL save data? This cannot be undone.")) {
+        // 1. Activate the flag to stop the game from re-saving
+        isResetting = true;
+        
+        // 2. Nuke all storage
         try {
             localStorage.clear();
             sessionStorage.clear();
-        } catch(e) {}
+        } catch(e) {
+            console.error("Storage clear error:", e);
+        }
+        
+        // 3. Force reload
         window.location.href = window.location.href.split('?')[0] + '?reset=' + Date.now();
     }
 }
