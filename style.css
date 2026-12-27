@@ -95,7 +95,7 @@ body.shake { animation: bigShake 0.4s ease-in-out; }
 #reset-btn:hover { background: #fff; color: #ff3333; }
 
 #stats-container { text-align: center; text-shadow: 2px 2px 0px #000; z-index: 2; }
-#watts-display { font-size: 2rem; color: var(--accent); margin-bottom: 10px; }
+#watts-display { font-size: 2rem; color: var(--accent); margin-bottom: 30px; }
 #watts-per-sec { font-size: 0.8rem; color: var(--text-dim); }
 #capacitors-display { font-size: 0.7rem; color: #00ffff; margin-top: 10px; display: none; }
 
