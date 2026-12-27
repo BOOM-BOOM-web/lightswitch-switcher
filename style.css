@@ -147,7 +147,7 @@ body.shake { animation: bigShake 0.4s ease-in-out; }
 #prestige-container { text-align: center; padding: 20px; border: 2px solid #fff; background: rgba(0,0,0,0.6); width: 260px; z-index: 2; }
 #prestige-info { font-size: 0.7rem; color: #00ffff; line-height: 1.8; margin-bottom: 15px; }
 #prestige-btn { width: 100%; padding: 12px; background: #000; color: #00ffff; border: 2px solid #00ffff; font-family: 'Press Start 2P', cursive; font-size: 0.8rem; cursor: pointer; }
-#prestige-btn:disabled { border-color: #555; color: #555; cursor: not-allowed; }
+#prestige-btn:disabled { border-color: #888; color: #888; cursor: not-allowed; }
 #prestige-btn:hover:not(:disabled) { background: #00ffff; color: #000; }
 
 .float-text { position: absolute; font-size: 1rem; color: var(--accent); text-shadow: 2px 2px 0px #000; pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 10; }
